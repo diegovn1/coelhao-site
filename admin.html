@@ -161,22 +161,27 @@ function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object
   div.style.cssText='margin-top:10px;padding:14px';
 
   div.innerHTML=`
-    <div class="field">
-      <label>NOME DO COMISSÁRIO</label>
-      <input class="commissioner-name" value="${esc(item.name||'')}" placeholder="Nome completo">
-    </div>
-    <div class="field">
-      <label>CURSO</label>
-      <input class="commissioner-course" value="${esc(item.course||'')}" placeholder="Ex.: Odontologia">
-    </div>
-    <div class="field">
-      <label>WHATSAPP (COM DDD)</label>
-      <input class="commissioner-whatsapp" value="${esc(item.whatsapp||'')}" placeholder="33999999999">
-    </div>
-    <button type="button" class="btn danger commissioner-remove">Remover comissário</button>
-  `;
+   
+<div class="field">
+  <label>NOME DO COMISSÁRIO</label>
+  <input class="commissioner-name" value="${esc(item.name||'')}" placeholder="Nome completo">
+</div>
+<div class="field">
+  <label>CURSO</label>
+  <input class="commissioner-course" value="${esc(item.course||'')}" placeholder="Ex.: Odontologia">
+</div>
+<div class="field">
+  <label>WHATSAPP (COM DDD)</label>
+  <input class="commissioner-whatsapp" value="${esc(item.whatsapp||'')}" placeholder="33999999999">
+</div>
+<div class="field">
+  <label>FOTO DO COMISSÁRIO</label>
+  <input class="commissioner-photo" type="file" accept="image/*">
+  <input class="commissioner-photo-url" type="hidden" value="${esc(item.photo_url||'')}">
+  ${item.photo_url ? `<img src="${esc(item.photo_url)}" style="width:55px;height:55px;object-fit:cover;border-radius:50%;margin-top:8px">` : ''}
+</div>
+<button type="button" class="btn danger commissioner-remove">Remover comissário</button>
 
-  $('commissionersList').appendChild(div);
     async function loadCommissioners(eventId){
   $('commissionersList').innerHTML='';
 
