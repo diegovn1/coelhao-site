@@ -144,7 +144,7 @@ async function loadTable(table,tbody,columns,kind){
   }
   return data;
 }
-let products=[],events=[],partners=[];
+var products=[],events=[],partners=[];
 async function refreshAll(){
   const [p,e,pa]=await Promise.all([
     loadTable('products','productsRows',x=>[x.name,'R$ '+Number(x.price).toFixed(2),x.available?'Sim':'Não'],'product'),
