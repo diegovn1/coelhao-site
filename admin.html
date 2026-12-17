@@ -195,7 +195,6 @@ function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object
 
   (data||[]).forEach(item=>addCommissionerRow(item));
 }
-}
 function formObj(form){const o=Object.fromEntries(new FormData(form).entries());delete o.id;for(const k of ['available','published'])if(k in o)o[k]=o[k]==='true';if('price'in o)o.price=Number(o.price);return o;}
 async function saveForm(form,table){
   const f=$(form),id=f.elements.namedItem('id').value,values=formObj(f);
