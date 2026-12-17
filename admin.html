@@ -66,7 +66,17 @@
         <div class="field"><label>Local</label><input name="location"></div><div class="field"><label>Categoria</label><input name="category"></div>
         <div class="field full"><label>Descrição</label><textarea name="description"></textarea></div><div class="field full"><label>Imagem (URL, opcional)</label><input name="image_url" type="url"></div>
         <div class="field"><label>Publicado?</label><select name="published"><option value="true">Sim</option><option value="false">Não</option></select></div>
-        <div class="field full actions"><button class="btn">Salvar evento</button><button type="button" class="btn secondary" data-cancel="eventForm">Cancelar</button></div>
+
+<div class="field full">
+  <label>COMISSÁRIOS DE VENDAS DESTE EVENTO</label>
+  <div id="commissionersList"></div>
+  <button type="button" class="btn secondary" id="addCommissioner" style="margin-top:10px">+ Adicionar comissário</button>
+</div>
+
+<div class="field full actions">
+  <button class="btn">Salvar evento</button>
+  <button type="button" class="btn secondary" data-cancel="eventForm">Cancelar</button>
+</div>
       </form>
       <div class="panel table-wrap"><table class="table"><thead><tr><th>Evento</th><th>Data</th><th>Local</th><th>Publicado</th><th>Ações</th></tr></thead><tbody id="eventsRows"></tbody></table></div>
     </section>
@@ -145,6 +155,47 @@ async function refreshAll(){
   $('nprod').textContent=products.length;$('nevent').textContent=events.length;$('npart').textContent=profile.role==='presidente'?partners.length:'—';
 }
 function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object.entries(item||{})){const el=f.elements.namedItem(k);if(el)el.value=String(v??'');}f.classList.remove('hidden');f.scrollIntoView({behavior:'smooth',block:'start'});}
+  function addCommissionerRow(item={}){
+  const div=document.createElement('div');
+  div.className='panel commissioner-row'; div.dataset.id=item.id||'';
+  div.style.cssText='margin-top:10px;padding:14px';
+
+  div.innerHTML=`
+    <div class="field">
+      <label>NOME DO COMISSÁRIO</label>
+      <input class="commissioner-name" value="${esc(item.name||'')}" placeholder="Nome completo">
+    </div>
+    <div class="field">
+      <label>CURSO</label>
+      <input class="commissioner-course" value="${esc(item.course||'')}" placeholder="Ex.: Odontologia">
+    </div>
+    <div class="field">
+      <label>WHATSAPP (COM DDD)</label>
+      <input class="commissioner-whatsapp" value="${esc(item.whatsapp||'')}" placeholder="33999999999">
+    </div>
+    <button type="button" class="btn danger commissioner-remove">Remover comissário</button>
+  `;
+
+  $('commissionersList').appendChild(div);
+    async function loadCommissioners(eventId){
+  $('commissionersList').innerHTML='';
+
+  if(!eventId)return;
+
+  const {data,error}=await sb
+    .from('event_commissioners')
+    .select('*')
+    .eq('event_id',eventId)
+    .order('sort_order');
+
+  if(error){
+    showStatus($('globalStatus'),error.message,'error');
+    return;
+  }
+
+  (data||[]).forEach(item=>addCommissionerRow(item));
+}
+}
 function formObj(form){const o=Object.fromEntries(new FormData(form).entries());delete o.id;for(const k of ['available','published'])if(k in o)o[k]=o[k]==='true';if('price'in o)o.price=Number(o.price);return o;}
 async function saveForm(form,table){
   const f=$(form),id=f.elements.namedItem('id').value,values=formObj(f);
@@ -155,10 +206,103 @@ async function saveForm(form,table){
 }
 async function bindForms(){
   $('newProduct').onclick=()=>fillForm('productForm',{available:true});
-  $('newEvent').onclick=()=>fillForm('eventForm',{published:true});
+  $('newEvent').onclick=()=>{
+  $('commissionersList').innerHTML='';
+  fillForm('eventForm',{published:true});
+};
+  $('addCommissioner').onclick=()=>addCommissionerRow();
+
+$('commissionersList').addEventListener('click',e=>{
+  if(e.target.classList.contains('commissioner-remove')){
+    e.target.closest('.commissioner-row').remove();
+  }
+});
   $('newPartner').onclick=()=>fillForm('partnerForm',{});
   $('productForm').onsubmit=e=>{e.preventDefault();saveForm('productForm','products')};
-  $('eventForm').onsubmit=e=>{e.preventDefault();saveForm('eventForm','events')};
+ $('eventForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const f=$('eventForm');
+  const id=f.elements.namedItem('id').value;
+  const values=formObj(f);
+
+  const rows=[...document.querySelectorAll('.commissioner-row')];
+
+  const commissioners=rows.map(row=>({
+    id:row.dataset.id,
+    name:row.querySelector('.commissioner-name').value.trim(),
+    course:row.querySelector('.commissioner-course').value.trim(),
+    whatsapp:row.querySelector('.commissioner-whatsapp').value.trim()
+  })).filter(c=>c.name||c.course||c.whatsapp);
+
+  if(commissioners.some(c=>!c.name||!c.whatsapp)){
+    showStatus($('globalStatus'),'Preencha o nome e o WhatsApp de todos os comissários.','error');
+    return;
+  }
+
+  let eventId=id;
+
+  let result=id
+    ? await sb.from('events').update(values).eq('id',id).select('id').single()
+    : await sb.from('events').insert(values).select('id').single();
+
+  if(result.error){
+    showStatus($('globalStatus'),result.error.message,'error');
+    return;
+  }
+
+  eventId=result.data.id;
+
+  const {data:old,error:oldError}=await sb
+    .from('event_commissioners')
+    .select('id')
+    .eq('event_id',eventId);
+
+  if(oldError){
+    showStatus($('globalStatus'),oldError.message,'error');
+    return;
+  }
+
+  for(let i=0;i<commissioners.length;i++){
+    const c=commissioners[i];
+    const data={
+      event_id:eventId,
+      name:c.name,
+      course:c.course,
+      whatsapp:c.whatsapp,
+      sort_order:i
+    };
+
+    const saved=c.id
+      ? await sb.from('event_commissioners').update(data).eq('id',c.id).eq('event_id',eventId)
+      : await sb.from('event_commissioners').insert(data);
+
+    if(saved.error){
+      showStatus($('globalStatus'),saved.error.message,'error');
+      return;
+    }
+  }
+
+  const keepIds=commissioners.filter(c=>c.id).map(c=>c.id);
+
+  for(const oldItem of old||[]){
+    if(!keepIds.includes(oldItem.id)){
+      const {error}=await sb.from('event_commissioners')
+        .delete().eq('id',oldItem.id).eq('event_id',eventId);
+
+      if(error){
+        showStatus($('globalStatus'),error.message,'error');
+        return;
+      }
+    }
+  }
+
+  showStatus($('globalStatus'),'Evento e comissários salvos com sucesso.');
+  f.reset();
+  f.classList.add('hidden');
+  $('commissionersList').innerHTML='';
+  await refreshAll();
+};
   $('partnerForm').onsubmit=e=>{e.preventDefault();saveForm('partnerForm','partners')};
   $('settingsForm').onsubmit=async e=>{
     e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
@@ -168,7 +312,8 @@ async function bindForms(){
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>$(b.dataset.cancel).classList.add('hidden'));
   document.body.addEventListener('click',async e=>{
     const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');
-    if(edit){const kind=edit.dataset.edit,id=edit.dataset.id;const map={product:['productForm',products,'products'],event:['eventForm',events,'events'],partner:['partnerForm',partners,'partners']};const [form,arr]=map[kind];const item=arr.find(x=>x.id===id);fillForm(form,item);}
+    if(edit){const kind=edit.dataset.edit,id=edit.dataset.id;const map={product:['productForm',products,'products'],event:['eventForm',events,'events'],partner:['partnerForm',partners,'partners']};const [form,arr]=map[kind];const item=arr.find(x=>x.id===id);fillForm(form,item);
+if(kind==='event') await loadCommissioners(id);}
     if(del){if(!confirm('Tem certeza de que deseja excluir este registro?'))return;const kind=del.dataset.delete,id=del.dataset.id;const table={product:'products',event:'events',partner:'partners'}[kind];const {error}=await sb.from(table).delete().eq('id',id);if(error)showStatus($('globalStatus'),error.message,'error');else{showStatus($('globalStatus'),'Registro excluído.');await refreshAll();}}
   });
   const {data,error}=await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
