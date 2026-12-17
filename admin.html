@@ -216,6 +216,31 @@ async function bindForms(){
   $('commissionersList').innerHTML='';
   fillForm('eventForm',{published:true});
 };
+ async function uploadCommissionerPhoto(row){
+  const file=row.querySelector('.commissioner-photo').files[0];
+
+  if(!file) return row.querySelector('.commissioner-photo-url').value.trim();
+
+  if(!file.type.startsWith('image/')){
+    throw new Error('Selecione um arquivo de imagem válido.');
+  }
+
+  const ext=file.name.split('.').pop();
+  const fileName=`${crypto.randomUUID()}.${ext}`;
+  const path=fileName;
+
+  const {error}=await sb.storage
+    .from('comissarios')
+    .upload(path,file,{upsert:false});
+
+  if(error) throw error;
+
+  const {data}=sb.storage
+    .from('comissarios')
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
   $('addCommissioner').onclick=()=>addCommissionerRow();
 
 $('commissionersList').addEventListener('click',e=>{
@@ -234,13 +259,13 @@ $('commissionersList').addEventListener('click',e=>{
 
   const rows=[...document.querySelectorAll('.commissioner-row')];
 
-  const commissioners=rows.map(row=>({
-    id:row.dataset.id,
-    name:row.querySelector('.commissioner-name').value.trim(),
-    course:row.querySelector('.commissioner-course').value.trim(),
-    whatsapp:row.querySelector('.commissioner-whatsapp').value.trim(),
-    photo_url:row.querySelector('.commissioner-photo-url').value.trim()
-  })).filter(c=>c.name||c.course||c.whatsapp);
+  const commissioners=await Promise.all(rows.map(async row=>({
+  id:row.dataset.id,
+  name:row.querySelector('.commissioner-name').value.trim(),
+  course:row.querySelector('.commissioner-course').value.trim(),
+  whatsapp:row.querySelector('.commissioner-whatsapp').value.trim(),
+  photo_url:await uploadCommissionerPhoto(row)
+}))).then(list=>list.filter(c=>c.name||c.course||c.whatsapp));
 
   if(commissioners.some(c=>!c.name||!c.whatsapp)){
     showStatus($('globalStatus'),'Preencha o nome e o WhatsApp de todos os comissários.','error');
