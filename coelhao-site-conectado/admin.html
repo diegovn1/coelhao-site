@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b14"><title>Painel Administrativo | Coelhão</title>
+<style>
+:root{--bg:#080d0a;--panel:#111a15;--line:#26372d;--white:#f3f6f3;--muted:#a5b2a9;--green:#17452f;--green2:#246744;--red:#552b28}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Inter,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:12px}.login img{width:90px;height:90px;object-fit:contain}.login h1{font-size:25px;margin:12px 0 5px}.muted{color:var(--muted);line-height:1.6}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:11px;color:var(--muted);font-weight:800}.field input,.field textarea,.field select{width:100%;padding:12px;background:#09100c;border:1px solid var(--line);border-radius:5px;color:white}.field textarea{min-height:90px;resize:vertical}
+.btn{border:0;background:#e7eee9;color:#0b1710;padding:11px 15px;border-radius:5px;font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.btn.secondary{background:#1d3528;color:#e6eee8;border:1px solid #34513f}.btn.danger{background:var(--red);color:#ffe5e2}.btn:disabled{opacity:.5;cursor:not-allowed}
+.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#0c130f;border-right:1px solid var(--line);padding:22px 15px}.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.08em}.brand img{width:48px;height:48px;object-fit:contain}.brand small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.nav{display:grid;gap:6px;margin-top:20px}.nav button{border:0;text-align:left;background:transparent;color:#c5d0c8;padding:13px;border-radius:6px;font-weight:700}.nav button.active,.nav button:hover{background:#193326;color:white}.side-note{margin:28px 8px;color:#84948a;font-size:11px;line-height:1.6}
+.main{padding:28px clamp(16px,4vw,44px);max-width:1450px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.eyebrow{color:#9fc6ae;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:900}.top h1{font-size:clamp(25px,4vw,36px);margin:7px 0 0;text-transform:uppercase}.userline{color:var(--muted);font-size:12px;text-align:right}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:28px;margin-top:8px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:12px}.table th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.empty{text-align:center;color:var(--muted);padding:28px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{padding:12px;border:1px solid #69562e;background:#211b0e;color:#e8d7ad;border-radius:6px;font-size:12px;line-height:1.6;margin-bottom:16px}.badge{display:inline-block;background:#193b2a;color:#bce0c7;border-radius:20px;padding:5px 9px;font-size:10px}.status{margin:12px 0;padding:10px;border-radius:5px;font-size:12px;white-space:pre-wrap}.status.error{background:#3a1d1b;color:#ffd7d2}.status.ok{background:#173323;color:#c8efd3}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.side{border:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap}.side-note{display:none}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start;flex-direction:column}.userline{text-align:left}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login">
+    <img src="logo-coelhao.webp" alt="Coelhão">
+    <div class="eyebrow">Atlética UNIFACIG</div><h1>Painel da Diretoria</h1>
+    <p class="muted">Entre com o e-mail e a senha cadastrados pela administração.</p>
+    <form id="loginForm">
+      <div class="field"><label>E-MAIL</label><input name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label>SENHA</label><input name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" style="width:100%">Entrar no painel</button>
+    </form><div id="loginStatus" aria-live="polite"></div>
+  </div>
+</div>
+<div id="appView" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><img src="logo-coelhao.webp" alt=""><span>COELHÃO<small>PAINEL DA DIRETORIA</small></span></div>
+    <nav class="nav" id="nav">
+      <button class="active" data-page="inicio">▦ &nbsp; Visão geral</button>
+      <button data-page="produtos">▣ &nbsp; Produtos</button>
+      <button data-page="eventos">⚑ &nbsp; Eventos</button>
+      <button data-page="parceiros" data-president>✦ &nbsp; Parceiros</button>
+      <button data-page="conteudo" data-president>✎ &nbsp; Conteúdo do site</button>
+    </nav>
+    <p class="side-note">Acesso protegido por autenticação e permissões do banco de dados.</p>
+    <button id="logoutBtn" class="btn secondary" style="width:100%">Sair</button>
+  </aside>
+  <main class="main">
+    <header class="top"><div><div class="eyebrow">Associação Acadêmica Atlética • UNIFACIG</div><h1 id="pageTitle">Visão geral</h1></div><div class="userline"><strong id="userName"></strong><br><span id="userRole" class="badge"></span></div></header>
+    <div id="globalStatus" aria-live="polite"></div>
+    <section id="page-inicio">
+      <div class="stats"><div class="stat"><span>Produtos ativos</span><strong id="nprod">—</strong></div><div class="stat"><span>Eventos publicados</span><strong id="nevent">—</strong></div><div class="stat"><span>Parceiros</span><strong id="npart">—</strong></div></div>
+      <div class="panel" style="margin-top:16px"><h2>Bem-vindo(a) à administração da Coelhão.</h2><p class="muted">As informações cadastradas aqui são salvas no Supabase e podem ser exibidas no site público. Os recursos disponíveis dependem do seu nível de acesso.</p></div>
+    </section>
+    <section id="page-produtos" class="hidden">
+      <div class="toolbar"><p class="muted">Gerencie os produtos da loja oficial.</p><button class="btn" id="newProduct">+ Novo produto</button></div>
+      <form id="productForm" class="panel formgrid hidden">
+        <input type="hidden" name="id"><div class="field"><label>Nome</label><input name="name" required></div><div class="field"><label>Preço (R$)</label><input name="price" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label>Tamanhos</label><input name="sizes" placeholder="P, M, G, GG"></div><div class="field"><label>Categoria</label><input name="category"></div>
+        <div class="field full"><label>Descrição</label><textarea name="description"></textarea></div><div class="field full"><label>Imagem (URL, opcional)</label><input name="image_url" type="url"></div>
+        <div class="field"><label>Disponível?</label><select name="available"><option value="true">Sim</option><option value="false">Não</option></select></div>
+        <div class="field full actions"><button class="btn">Salvar produto</button><button type="button" class="btn secondary" data-cancel="productForm">Cancelar</button></div>
+      </form>
+      <div class="panel table-wrap"><table class="table"><thead><tr><th>Produto</th><th>Preço</th><th>Disponível</th><th>Ações</th></tr></thead><tbody id="productsRows"></tbody></table></div>
+    </section>
+    <section id="page-eventos" class="hidden">
+      <div class="toolbar"><p class="muted">Cadastre competições, festas e encontros.</p><button class="btn" id="newEvent">+ Novo evento</button></div>
+      <form id="eventForm" class="panel formgrid hidden">
+        <input type="hidden" name="id"><div class="field"><label>Nome</label><input name="name" required></div><div class="field"><label>Data</label><input name="event_date" type="date"></div>
+        <div class="field"><label>Local</label><input name="location"></div><div class="field"><label>Categoria</label><input name="category"></div>
+        <div class="field full"><label>Descrição</label><textarea name="description"></textarea></div><div class="field full"><label>Imagem (URL, opcional)</label><input name="image_url" type="url"></div>
+        <div class="field"><label>Publicado?</label><select name="published"><option value="true">Sim</option><option value="false">Não</option></select></div>
+        <div class="field full actions"><button class="btn">Salvar evento</button><button type="button" class="btn secondary" data-cancel="eventForm">Cancelar</button></div>
+      </form>
+      <div class="panel table-wrap"><table class="table"><thead><tr><th>Evento</th><th>Data</th><th>Local</th><th>Publicado</th><th>Ações</th></tr></thead><tbody id="eventsRows"></tbody></table></div>
+    </section>
+    <section id="page-parceiros" class="hidden">
+      <div class="toolbar"><p class="muted">Gerencie os apoiadores da atlética.</p><button class="btn" id="newPartner">+ Novo parceiro</button></div>
+      <form id="partnerForm" class="panel formgrid hidden">
+        <input type="hidden" name="id"><div class="field"><label>Nome</label><input name="name" required></div><div class="field"><label>Site / Instagram</label><input name="link"></div>
+        <div class="field full"><label>Descrição</label><textarea name="description"></textarea></div><div class="field full"><label>Logo (URL, opcional)</label><input name="logo_url" type="url"></div>
+        <div class="field full actions"><button class="btn">Salvar parceiro</button><button type="button" class="btn secondary" data-cancel="partnerForm">Cancelar</button></div>
+      </form>
+      <div class="panel table-wrap"><table class="table"><thead><tr><th>Parceiro</th><th>Link</th><th>Ações</th></tr></thead><tbody id="partnersRows"></tbody></table></div>
+    </section>
+    <section id="page-conteudo" class="hidden">
+      <form id="settingsForm" class="panel formgrid"><div class="field"><label>Frase principal</label><input name="headline"></div><div class="field"><label>Instagram</label><input name="instagram"></div><div class="field full"><label>Texto de apresentação</label><textarea name="intro"></textarea></div><div class="field"><label>WhatsApp (somente números com DDI/DDD)</label><input name="whatsapp" placeholder="5533999999999"></div><div class="field full"><button class="btn">Salvar conteúdo institucional</button></div></form>
+    </section>
+  </main>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const showStatus=(el,msg,type='ok')=>{el.className='status '+type;el.textContent=msg;};
+const cfgUrl=window.COELHAO_SUPABASE_URL, cfgKey=window.COELHAO_SUPABASE_ANON_KEY;
+let sb=null, session=null, profile=null;
+if(!window.supabase || !cfgUrl || !cfgKey || cfgKey.includes('COLE_AQUI')){
+  showStatus($('loginStatus'),'Falta configurar a URL e a chave publicável no arquivo supabase-config.js.','error');
+}else{
+  sb=window.supabase.createClient(cfgUrl,cfgKey);
+  const {data:{session:s}}=await sb.auth.getSession(); session=s;
+  if(session) await startApp();
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!sb)return;
+  const fd=new FormData(e.target); const {data,error}=await sb.auth.signInWithPassword({email:fd.get('email'),password:fd.get('password')});
+  if(error){showStatus($('loginStatus'),error.message,'error');return;}
+  session=data.session; await startApp();
+});
+async function startApp(){
+  const {data:p,error}=await sb.from('profiles').select('display_name,role').eq('id',session.user.id).single();
+  if(error||!p){await sb.auth.signOut();session=null;showStatus($('loginStatus'),'Conta autenticada, mas sem perfil autorizado. Peça ao administrador para conferir o cadastro em profiles.','error');return;}
+  profile=p;
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('userName').textContent=p.display_name;$('userRole').textContent=p.role==='presidente'?'Presidente • Acesso total':'Diretor(a) • Produtos e eventos';
+  document.querySelectorAll('[data-president]').forEach(el=>el.classList.toggle('hidden',p.role!=='presidente'));
+  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+  $('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  await bindForms(); await refreshAll();
+}
+function go(page){
+  if((page==='parceiros'||page==='conteudo')&&profile.role!=='presidente')return;
+  document.querySelectorAll('main section[id^="page-"]').forEach(s=>s.classList.add('hidden'));
+  $('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  $('pageTitle').textContent=({inicio:'Visão geral',produtos:'Produtos',eventos:'Eventos',parceiros:'Parceiros',conteudo:'Conteúdo do site'})[page];
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rowAction(id,kind){return `<button class="btn secondary" data-edit="${kind}" data-id="${id}">Editar</button> <button class="btn danger" data-delete="${kind}" data-id="${id}">Excluir</button>`;}
+async function loadTable(table,tbody,columns,kind){
+  const {data,error}=await sb.from(table).select('*').order('created_at',{ascending:false});
+  if(error){$(tbody).innerHTML=`<tr><td colspan="6" class="empty">${esc(error.message)}</td></tr>`;return [];}
+  $(tbody).innerHTML='';
+  if(!data.length){$(tbody).innerHTML='<tr><td colspan="6" class="empty">Nenhum registro cadastrado.</td></tr>';return data;}
+  for(const item of data){
+    const tr=document.createElement('tr');
+    tr.innerHTML=columns(item).map(x=>`<td>${esc(x)}</td>`).join('')+`<td>${rowAction(item.id,kind)}</td>`;
+    $(tbody).appendChild(tr);
+  }
+  return data;
+}
+let products=[],events=[],partners=[];
+async function refreshAll(){
+  const [p,e,pa]=await Promise.all([
+    loadTable('products','productsRows',x=>[x.name,'R$ '+Number(x.price).toFixed(2),x.available?'Sim':'Não'],'product'),
+    loadTable('events','eventsRows',x=>[x.name,x.event_date||'—',x.location||'—',x.published?'Sim':'Não'],'event'),
+    profile.role==='presidente'?loadTable('partners','partnersRows',x=>[x.name,x.link||'—'],'partner'):Promise.resolve([])
+  ]);
+  products=p||[];events=e||[];partners=pa||[];
+  $('nprod').textContent=products.length;$('nevent').textContent=events.length;$('npart').textContent=profile.role==='presidente'?partners.length:'—';
+}
+function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object.entries(item||{})){const el=f.elements.namedItem(k);if(el)el.value=String(v??'');}f.classList.remove('hidden');f.scrollIntoView({behavior:'smooth',block:'start'});}
+function formObj(form){const o=Object.fromEntries(new FormData(form).entries());delete o.id;for(const k of ['available','published'])if(k in o)o[k]=o[k]==='true';if('price'in o)o.price=Number(o.price);return o;}
+async function saveForm(form,table){
+  const f=$(form),id=f.elements.namedItem('id').value,values=formObj(f);
+  const q=id?sb.from(table).update(values).eq('id',id):sb.from(table).insert(values);
+  const {error}=await q;
+  if(error){showStatus($('globalStatus'),error.message,'error');return;}
+  showStatus($('globalStatus'),'Alterações salvas com sucesso.');f.reset();f.classList.add('hidden');await refreshAll();
+}
+async function bindForms(){
+  $('newProduct').onclick=()=>fillForm('productForm',{available:true});
+  $('newEvent').onclick=()=>fillForm('eventForm',{published:true});
+  $('newPartner').onclick=()=>fillForm('partnerForm',{});
+  $('productForm').onsubmit=e=>{e.preventDefault();saveForm('productForm','products')};
+  $('eventForm').onsubmit=e=>{e.preventDefault();saveForm('eventForm','events')};
+  $('partnerForm').onsubmit=e=>{e.preventDefault();saveForm('partnerForm','partners')};
+  $('settingsForm').onsubmit=async e=>{
+    e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
+    const {error}=await sb.from('site_settings').upsert({id:1,...values});
+    if(error)showStatus($('globalStatus'),error.message,'error');else showStatus($('globalStatus'),'Conteúdo institucional atualizado.');
+  };
+  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>$(b.dataset.cancel).classList.add('hidden'));
+  document.body.addEventListener('click',async e=>{
+    const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');
+    if(edit){const kind=edit.dataset.edit,id=edit.dataset.id;const map={product:['productForm',products,'products'],event:['eventForm',events,'events'],partner:['partnerForm',partners,'partners']};const [form,arr]=map[kind];const item=arr.find(x=>x.id===id);fillForm(form,item);}
+    if(del){if(!confirm('Tem certeza de que deseja excluir este registro?'))return;const kind=del.dataset.delete,id=del.dataset.id;const table={product:'products',event:'events',partner:'partners'}[kind];const {error}=await sb.from(table).delete().eq('id',id);if(error)showStatus($('globalStatus'),error.message,'error');else{showStatus($('globalStatus'),'Registro excluído.');await refreshAll();}}
+  });
+  const {data,error}=await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
+  if(!error&&data)for(const [k,v] of Object.entries(data)){const el=$('settingsForm').elements.namedItem(k);if(el)el.value=v??'';}
+}
+</script>
+</body></html>

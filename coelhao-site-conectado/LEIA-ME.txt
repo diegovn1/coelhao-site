@@ -1,0 +1,31 @@
+ATLÉTICA COELHÃO — SITE + PAINEL CONECTADOS
+
+ARQUIVOS
+- index.html: site público; lê eventos publicados, produtos disponíveis, parceiros e configurações do Supabase.
+- admin.html: painel administrativo com login e permissões por perfil.
+- supabase-config.js: URL do projeto e chave publicável.
+- logo-coelhao.webp: logo oficial enviada para o projeto.
+
+ANTES DE USAR
+1. Abra supabase-config.js em um editor de texto.
+2. A URL já está preenchida com o projeto da Coelhão.
+3. Substitua COLE_AQUI_SUA_CHAVE_PUBLICAVEL pela chave sb_publishable_... do Supabase.
+4. Salve o arquivo.
+5. Hospede os arquivos juntos na mesma pasta/raiz de um serviço de hospedagem estática (por exemplo, Netlify ou Vercel).
+
+ACESSO
+- Presidente: diegoso2vn@gmail.com (role presidente).
+- Diretor(a) de Esportes e Eventos: eventoseesportes@gmail.com (role editor).
+Use as senhas criadas em Supabase Authentication.
+
+PERMISSÕES
+- Presidente: produtos, eventos, parceiros e conteúdo institucional.
+- Editor: somente produtos e eventos.
+A autorização também é aplicada no banco via RLS; esconder itens do menu não é a única proteção.
+
+IMPORTANTE
+- Nunca coloque sb_secret_ ou service_role no navegador.
+- A página de loja usa WhatsApp somente depois que o presidente cadastrar o número em Conteúdo do site.
+- Imagens são informadas por URL nesta primeira integração; upload de arquivos será etapa posterior.
+- Este pacote pressupõe que as tabelas e perfis já foram criados conforme o SQL executado no projeto.
+- Se o navegador bloquear módulos ao abrir file://, teste em um servidor local ou publique em hospedagem estática.
