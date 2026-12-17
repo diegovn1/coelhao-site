@@ -312,8 +312,13 @@ $('commissionersList').addEventListener('click',e=>{
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>$(b.dataset.cancel).classList.add('hidden'));
   document.body.addEventListener('click',async e=>{
     const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');
-    if(edit){const kind=edit.dataset.edit,id=edit.dataset.id;const map={product:['productForm',products,'products'],event:['eventForm',events,'events'],partner:['partnerForm',partners,'partners']};const [form,arr]=map[kind];const item=arr.find(x=>String(x.id)===String(id));
-console.log('ID clicado:',id,'Evento encontrado:',item);fillForm(form,item);
+    if(edit){const kind=edit.dataset.edit,id=edit.dataset.id;const map={product:['productForm',products,'products'],event:['eventForm',events,'events'],partner:['partnerForm',partners,'partners']};const [form,arr]=map[kind];console.log('Tipo:',kind);
+console.log('Array utilizado:',arr);
+console.log('IDs disponíveis:',arr.map(x=>x.id));
+console.log('ID clicado:',id);
+
+const item=arr.find(x=>String(x.id)===String(id));
+console.log('Evento encontrado:',item);
 if(kind==='event') await loadCommissioners(id);}
     if(del){if(!confirm('Tem certeza de que deseja excluir este registro?'))return;const kind=del.dataset.delete,id=del.dataset.id;const table={product:'products',event:'events',partner:'partners'}[kind];const {error}=await sb.from(table).delete().eq('id',id);if(error)showStatus($('globalStatus'),error.message,'error');else{showStatus($('globalStatus'),'Registro excluído.');await refreshAll();}}
   });
