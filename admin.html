@@ -180,7 +180,9 @@ function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object
   <input class="commissioner-photo-url" type="hidden" value="${esc(item.photo_url||'')}">
   ${item.photo_url ? `<img src="${esc(item.photo_url)}" style="width:55px;height:55px;object-fit:cover;border-radius:50%;margin-top:8px">` : ''}
 </div>
-<button type="button" class="btn danger commissioner-remove">Remover comissário</button>
+<button type="button" class="btn danger commissioner-remove">Remover comissário</button>   `;
+  $('commissionersList').appendChild(div);
+}
 
     async function loadCommissioners(eventId){
   $('commissionersList').innerHTML='';
@@ -199,7 +201,6 @@ function fillForm(form,item){const f=$(form);f.reset();for(const [k,v] of Object
   }
 
   (data||[]).forEach(item=>addCommissionerRow(item));
-}
 }
 function formObj(form){const o=Object.fromEntries(new FormData(form).entries());delete o.id;for(const k of ['available','published'])if(k in o)o[k]=o[k]==='true';if('price'in o)o.price=Number(o.price);return o;}
 async function saveForm(form,table){
@@ -237,7 +238,8 @@ $('commissionersList').addEventListener('click',e=>{
     id:row.dataset.id,
     name:row.querySelector('.commissioner-name').value.trim(),
     course:row.querySelector('.commissioner-course').value.trim(),
-    whatsapp:row.querySelector('.commissioner-whatsapp').value.trim()
+    whatsapp:row.querySelector('.commissioner-whatsapp').value.trim(),
+    photo_url:row.querySelector('.commissioner-photo-url').value.trim()
   })).filter(c=>c.name||c.course||c.whatsapp);
 
   if(commissioners.some(c=>!c.name||!c.whatsapp)){
@@ -270,13 +272,14 @@ $('commissionersList').addEventListener('click',e=>{
 
   for(let i=0;i<commissioners.length;i++){
     const c=commissioners[i];
-    const data={
-      event_id:eventId,
-      name:c.name,
-      course:c.course,
-      whatsapp:c.whatsapp,
-      sort_order:i
-    };
+   const data={
+  event_id:eventId,
+  name:c.name,
+  course:c.course,
+  whatsapp:c.whatsapp,
+  photo_url:c.photo_url,
+  sort_order:i
+};
 
     const saved=c.id
       ? await sb.from('event_commissioners').update(data).eq('id',c.id).eq('event_id',eventId)
